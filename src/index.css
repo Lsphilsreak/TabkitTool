@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* Semantic colours. Use bg-bg, bg-surface, bg-sunk, text-ink, text-muted, text-faint, border-line. */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-bg: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-sunk: var(--app-sunk);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-faint: var(--app-faint);
+  --color-line: var(--app-line);
+  --color-line-strong: var(--app-line-strong);
+}
+
+:root {
+  --app-bg: #f6f7fb;
+  --app-surface: #ffffff;
+  --app-sunk: #f1f3f8;
+  --app-ink: #0f172a;
+  --app-muted: #5b6478;
+  --app-faint: #8b93a7;
+  --app-line: #e4e7ef;
+  --app-line-strong: #d3d8e4;
+  color-scheme: light;
+}
+.dark {
+  --app-bg: #090b11;
+  --app-surface: #11141c;
+  --app-sunk: #0c0f16;
+  --app-ink: #e8ebf3;
+  --app-muted: #9aa3b8;
+  --app-faint: #6b7489;
+  --app-line: #1f2431;
+  --app-line-strong: #2c3343;
+  color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+::selection { background: color-mix(in srgb, var(--color-indigo-500) 25%, transparent); }
+code, kbd, pre, textarea.font-mono { font-variant-ligatures: none; }
+
+/* Animations */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@keyframes fade { from { opacity: 0; } }
+.animate-rise { animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
+.animate-pop { animation: pop .18s cubic-bezier(.2,.7,.2,1) both; }
+.animate-fade { animation: fade .15s ease both; }
+
+/* Home background: soft colour blobs + dot grid */
+.hero-bg { position: relative; isolation: isolate; }
+.hero-bg::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--app-ink) 10%, transparent) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 30%, #000 10%, transparent 75%);
+}
+.hero-bg::after {
+  content: ""; position: absolute; z-index: -2; pointer-events: none; inset: -10% 0 auto 0; height: 620px;
+  background:
+    radial-gradient(40% 50% at 30% 30%, color-mix(in srgb, var(--color-indigo-400) 22%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 70% 25%, color-mix(in srgb, var(--color-fuchsia-400) 16%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 55% 60%, color-mix(in srgb, var(--color-sky-400) 14%, transparent), transparent 70%);
+  filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

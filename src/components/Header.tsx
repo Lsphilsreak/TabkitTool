@@ -56,7 +56,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <a href="#" onClick={(e) => { e.preventDefault(); goHome(); }} className="flex items-center gap-2.5 rounded-lg text-[17px] font-bold tracking-tight">
           <Logo />
-          DevToolbox
+          TabkitTool
         </a>
         <div className="ml-auto flex items-center gap-1">
           <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Search tools"

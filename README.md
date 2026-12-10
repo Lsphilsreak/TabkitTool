@@ -1,4 +1,4 @@
-# DevToolbox
+# TabkitTool
 
 Offline developer tools in one tab: JSON, XML, YAML/CSV, Base64, URLs, hex, RSA,
 JWT, hashes, PEM keys and certificates, KHQR, Unix timestamps and UUIDs.

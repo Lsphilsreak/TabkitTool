@@ -61,10 +61,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (route) {
       const r = store.get<string[]>("recent", []).filter((x) => x !== route);
       setRecent([route, ...r].slice(0, 8));
-      document.title = `${toolById[route].name} · DevToolbox`;
+      document.title = `${toolById[route].name} · TabkitTool`;
       window.scrollTo(0, 0);
     } else {
-      document.title = "DevToolbox";
+      document.title = "TabkitTool";
       const t = scrollTarget.current;
       scrollTarget.current = null;
       requestAnimationFrame(() => {

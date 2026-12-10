@@ -1,6 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 
-const PREFIX = "devtoolbox:";
+const PREFIX = "tabkittool:";
+
+// The app used to be called DevToolbox. Move its saved settings to the new name once,
+// and never carry over an RSA key that an old version may have saved.
+if (typeof window !== "undefined") {
+  try {
+    const OLD = "devtoolbox:";
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith(OLD)) continue;
+      const name = k.slice(OLD.length);
+      const v = localStorage.getItem(k);
+      if (name !== "rsa-key" && v != null && localStorage.getItem(PREFIX + name) == null) localStorage.setItem(PREFIX + name, v);
+      localStorage.removeItem(k);
+    }
+  } catch { /* storage unavailable */ }
+}
 
 export const store = {
   get<T>(k: string, fallback: T): T {

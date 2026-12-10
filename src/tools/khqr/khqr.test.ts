@@ -191,7 +191,7 @@ describe("sample and helpers", () => {
     const p = parseKhqr(SAMPLE_KHQR);
     expect(p.error).toBeNull();
     const s = summarize(p.fields);
-    expect(s).toMatchObject({ accountId: "dev_toolbox@aclb", merchantName: "DevToolbox Test", merchantCity: "Phnom Penh", amount: "1.50", currency: "USD", dynamic: true });
+    expect(s).toMatchObject({ accountId: "tabkit_tool@aclb", merchantName: "TabkitTool Test", merchantCity: "Phnom Penh", amount: "1.50", currency: "USD", dynamic: true });
     expect(new Date(s.expiresMs!).getUTCFullYear()).toBe(2030);
     expect(validate(p.fields, Date.UTC(2026, 11, 10))).toEqual([]);
   });

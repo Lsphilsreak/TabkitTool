@@ -20,7 +20,7 @@ export function App() {
         <main className="flex-1"><Routes /></main>
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-[13.5px] text-muted sm:px-6 lg:px-8">
-            <span className="flex items-center gap-2.5"><Logo size={22} /><b className="font-semibold text-ink">DevToolbox</b>Every tool runs in this browser. Nothing you paste is uploaded.</span>
+            <span className="flex items-center gap-2.5"><Logo size={22} /><b className="font-semibold text-ink">TabkitTool</b>Every tool runs in this browser. Nothing you paste is uploaded.</span>
             <span className="hidden items-center gap-1.5 sm:flex">Press <Kbd>/</Kbd> or <Kbd>{isMac ? "⌘" : "Ctrl"} K</Kbd> to search</span>
           </div>
         </footer>

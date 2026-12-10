@@ -531,15 +531,15 @@ export function looksLikeKhqr(text: string): boolean {
 /** A valid dynamic individual KHQR used as the example. */
 export const SAMPLE_KHQR = buildKhqr({
   type: "individual",
-  accountId: "dev_toolbox@aclb",
+  accountId: "tabkit_tool@aclb",
   bank: "ACLEDA Bank",
-  merchantName: "DevToolbox Test",
+  merchantName: "TabkitTool Test",
   merchantCity: "Phnom Penh",
   currency: "USD",
   amount: "1.50",
   mcc: "5999",
   billNumber: "INV-2026-0042",
-  storeLabel: "DevToolbox",
+  storeLabel: "TabkitTool",
   createdMs: Date.UTC(2026, 11, 1, 2, 0, 0),
   expiresMs: Date.UTC(2030, 0, 1, 0, 0, 0),
 }).text!;

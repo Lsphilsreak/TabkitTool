@@ -1,26 +1,22 @@
 import { useRef } from "react";
-import { ArrowUp, Lock, Moon, Sun, WifiOff } from "lucide-react";
+import { ArrowUp, Lock, WifiOff } from "lucide-react";
 import { useApp } from "../core/app";
 import { CATS } from "../core/cats";
 import { TOOLS } from "../core/registry";
 import { useReveal } from "../lib/motion";
 import { Kbd } from "./Header";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { cx } from "./ui";
 
 /** Site footer: brand, every tool grouped by category, shortcuts, and a big wordmark lit by the pointer. */
 export function Footer() {
-  const { route, goHome, openTool, dark, toggleTheme } = useApp();
-  // On the home page goHome() does not scroll, so jump to the tool list ourselves.
-  const showCat = (id: string) => {
-    goHome(id);
-    if (!route) document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const { goHome, openTool } = useApp();
   const root = useRef<HTMLElement>(null);
   useReveal(root);
 
   return (
-    <footer ref={root} className="relative isolate mt-10 overflow-clip border-t border-line bg-surface/40 dark:bg-surface/20">
+    <footer ref={root} className="relative isolate mt-10 overflow-clip pb-[calc(env(safe-area-inset-bottom)+88px)] md:pb-0 border-t border-line bg-surface/40 dark:bg-surface/20">
       {/* glowing line along the top edge */}
       <div aria-hidden="true" className="text-shimmer absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-500 to-transparent" />
       <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-64 w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-indigo-500/20 via-fuchsia-500/20 to-sky-500/20 blur-3xl" />
@@ -55,7 +51,7 @@ export function Footer() {
               const list = TOOLS.filter((t) => t.cat === c.id);
               return (
                 <div key={c.id} className="reveal" style={{ "--d": i + 1 } as React.CSSProperties}>
-                  <button type="button" onClick={() => showCat(c.id)}
+                  <button type="button" onClick={() => goHome(c.id)}
                     className="group inline-flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-wider text-ink">
                     <span className={cx("size-2 rounded-full transition group-hover:scale-150", c.dot)} />
                     {c.name}
@@ -90,10 +86,7 @@ export function Footer() {
           </span>
           <span className="flex items-center gap-2">
             <span className="hidden items-center gap-1.5 sm:flex">Press <Kbd>/</Kbd> to search</span>
-            <button type="button" onClick={toggleTheme} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="ml-2 grid size-9 place-items-center rounded-xl border border-line bg-surface transition hover:border-line-strong hover:text-ink">
-              {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            </button>
+            <ThemeToggle iconSize={16} className="ml-2 size-9 rounded-xl border border-line bg-surface hover:border-line-strong" />
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top"
               className="group grid size-9 place-items-center rounded-xl bg-slate-900 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-white dark:text-slate-900">
               <ArrowUp className="size-4 transition group-hover:-translate-y-0.5" />

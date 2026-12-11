@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { store, useStored } from "../lib/store";
 import { toolById } from "./registry";
 
@@ -10,7 +11,8 @@ interface AppState {
   /** changes each time a tool is (re)opened; use as a React key */
   nonce: number;
   openTool: (id: string, input?: string | null) => void;
-  goHome: (catId?: string) => void;
+  /** Go to the home page. `catId` filters the tool list and scrolls to it; `section` scrolls to that element id. */
+  goHome: (catId?: string, section?: string) => void;
   /** text handed over from the home page for the current tool (safe to call repeatedly) */
   takeInput: () => string | null;
   pins: string[];
@@ -18,7 +20,8 @@ interface AppState {
   togglePin: (id: string) => void;
   recent: string[];
   dark: boolean;
-  toggleTheme: () => void;
+  /** Switch light/dark. Pass the click point to sweep the new theme out from there. */
+  toggleTheme: (from?: { x: number; y: number }) => void;
   paletteOpen: boolean;
   setPaletteOpen: (v: boolean) => void;
 }
@@ -81,9 +84,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     else { viaOpen.current = true; location.hash = id; }
   }, []);
 
-  const goHome = useCallback((catId?: string) => {
-    scrollTarget.current = catId ? "tools" : null;
+  const goHome = useCallback((catId?: string, section?: string) => {
+    const target = section ?? (catId ? "tools" : null);
     if (catId) window.dispatchEvent(new CustomEvent("dt-filter", { detail: catId }));
+    if (!readHash()) {
+      // Already home: the route does not change, so scroll here.
+      if (target) document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    scrollTarget.current = target;
     if (location.hash) history.pushState(null, "", location.pathname + location.search);
     setRoute("");
   }, []);
@@ -97,11 +107,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPins(pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]);
   }, [pins, setPins]);
 
-  const toggleTheme = useCallback(() => {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    store.set("theme", next ? "dark" : "light");
-    setDark(next);
+  const toggleTheme = useCallback((from?: { x: number; y: number }) => {
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    const apply = () => {
+      root.classList.toggle("dark", next);
+      store.set("theme", next ? "dark" : "light");
+      flushSync(() => setDark(next));
+    };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) { apply(); return; }
+    // Grow a circle from the click point (or the top-right corner) that reveals the new theme.
+    const x = from?.x ?? innerWidth - 40, y = from?.y ?? 32;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    }).catch(() => {});
   }, []);
 
   const value: AppState = { route, nonce, openTool, goHome, takeInput, pins, isPinned, togglePin, recent, dark, toggleTheme, paletteOpen, setPaletteOpen };

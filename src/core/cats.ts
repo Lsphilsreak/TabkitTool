@@ -33,8 +33,8 @@ export const CATS: Cat[] = [
   },
   {
     id: "encoding", name: "Encoding", blurb: "Base64, URL, hex, images and files.",
-    about: "Encode and decode the formats you meet in every request and log. Switch text to Base64 and back, preview Base64 images, turn whole files into data URIs, percent-encode URLs and split them into parts, and view raw bytes as hex, binary or code literals.",
-    points: ["URL-safe and MIME Base64", "Image and file previews", "Hex, binary and number bases"],
+    about: "Encode and decode the formats you meet in every request and log. Encode text to Base64 and decode it back in UTF-8, UTF-16 or Latin-1, preview Base64 images, turn whole files into data URIs, percent-encode URLs and split them into parts, and view raw bytes as hex, binary or code literals.",
+    points: ["Base64 encode & decode in one place", "Image and file previews", "Hex, binary and number bases"],
     icon: Binary, glow: "var(--color-violet-500)",
     tile: "from-violet-500 to-purple-600 shadow-purple-500/30", text: "text-violet-600 dark:text-violet-400", soft: "bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-400/20", dot: "bg-violet-500",
   },

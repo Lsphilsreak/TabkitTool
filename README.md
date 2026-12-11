@@ -39,7 +39,7 @@ npm run smoke      # open every tool in headless Chrome and report errors (after
 | Category | Tools |
 |---|---|
 | Data & text | JSON formatter, JSON converter (JSON / YAML / XML / CSV), JSONPath query, XML formatter, Text compare |
-| Encoding | URL encode & parse, Base64 text, Base64 to image, Base64 file, Hex converter |
+| Encoding | URL encode & parse, Base64 encode & decode, Base64 to image, Base64 file, Hex converter |
 | Security | RSA encrypt, RSA decrypt, RSA key generator, JWT decoder, Hash & HMAC, PEM & cert inspector |
 | KHQR | KHQR decoder, KHQR builder |
 | Time & IDs | Unix timestamp, UUID generator |

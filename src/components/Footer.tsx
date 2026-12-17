@@ -1,13 +1,31 @@
 import { useRef } from "react";
-import { ArrowUp, Lock, WifiOff } from "lucide-react";
+import { ArrowUp, Lock, Sparkles, WifiOff } from "lucide-react";
 import { useApp } from "../core/app";
 import { CATS } from "../core/cats";
 import { TOOLS } from "../core/registry";
-import { useReveal } from "../lib/motion";
+import { useMotion, useReveal, type MotionPref } from "../lib/motion";
 import { Kbd } from "./Header";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { cx } from "./ui";
+
+/** Animations: Auto (follow the system) / On / Off. */
+function MotionSwitch() {
+  const { pref, set, systemReduces } = useMotion();
+  const tip = { auto: systemReduces ? "Auto: off, because your system has animation effects turned off" : "Auto: follows your system setting", on: "Always animate", off: "No animations" };
+  return (
+    <div role="group" aria-label="Animations" className="flex items-center rounded-xl border border-line bg-surface p-0.5 shadow-sm">
+      <Sparkles className="mx-1.5 size-3.5 text-muted" aria-hidden="true" />
+      {(["auto", "on", "off"] as MotionPref[]).map((p) => (
+        <button key={p} type="button" aria-pressed={pref === p} title={tip[p]} onClick={() => set(p)}
+          className={cx("rounded-lg px-2 py-1 text-[12px] font-semibold capitalize transition",
+            pref === p ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-muted hover:text-ink")}>
+          {p}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Site footer: brand, every tool grouped by category, shortcuts, and a big wordmark lit by the pointer. */
 export function Footer() {
@@ -22,7 +40,7 @@ export function Footer() {
       <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-64 w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-indigo-500/20 via-fuchsia-500/20 to-sky-500/20 blur-3xl" />
 
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
+        <div className="grid gap-12 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,3.4fr)]">
           {/* brand */}
           <div className="reveal">
             <a href="#" onClick={(e) => { e.preventDefault(); goHome(); }} className="inline-flex items-center gap-3 text-[20px] font-extrabold tracking-tight">
@@ -41,12 +59,12 @@ export function Footer() {
                 Running locally
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-muted"><WifiOff className="size-3.5" />Works offline</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-muted"><Lock className="size-3.5" />No uploads</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[12.5px] font-medium text-muted"><Lock className="size-3.5" />Private by default</span>
             </div>
           </div>
 
           {/* every tool, by category */}
-          <nav aria-label="All tools" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+          <nav aria-label="All tools" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-6">
             {CATS.map((c, i) => {
               const list = TOOLS.filter((t) => t.cat === c.id);
               return (
@@ -86,7 +104,8 @@ export function Footer() {
           </span>
           <span className="flex items-center gap-2">
             <span className="hidden items-center gap-1.5 sm:flex">Press <Kbd>/</Kbd> to search</span>
-            <ThemeToggle iconSize={16} className="ml-2 size-9 rounded-xl border border-line bg-surface hover:border-line-strong" />
+            <MotionSwitch />
+            <ThemeToggle iconSize={16} className="ml-1 size-9 rounded-xl border border-line bg-surface hover:border-line-strong" />
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top"
               className="group grid size-9 place-items-center rounded-xl bg-slate-900 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-white dark:text-slate-900">
               <ArrowUp className="size-4 transition group-hover:-translate-y-0.5" />

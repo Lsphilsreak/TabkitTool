@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { CodeArea, Cols, CopyButton, DownloadButton, Dropzone, Field, Figs, KV, LinkButton, Note, Pane, Row, Segmented, Status } from "../../components/ui";
 import { bytesToB64, formatBytes, plural } from "../../lib/bytes";
@@ -25,6 +26,7 @@ function ModeSwitch({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
 
 function Decode({ input, mode, setMode }: { input: string | null; mode: Mode; setMode: (m: Mode) => void }) {
   const [text, setText] = useState(() => input?.trim() || "data:image/png;base64," + SAMPLE_PNG);
+  useRecord(text);
   const [natural, setNatural] = useState<{ url: string; width: number; height: number } | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
   const { openTool } = useApp();

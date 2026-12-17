@@ -1,7 +1,36 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { store, useStored } from "./store";
 
-export const reducedMotion = () =>
-  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/**
+ * Animations: "auto" follows the system's reduce-motion setting; "on" and "off" override it.
+ * Windows turns reduce-motion on whenever "Animation effects" is off, which many work PCs,
+ * Remote Desktop sessions and VMs have by default, so people can turn motion back on here.
+ * <html> gets `motion-on` / `motion-off` (set early in index.html too); the CSS keys off them.
+ */
+export type MotionPref = "auto" | "on" | "off";
+const MQ = "(prefers-reduced-motion: reduce)";
+export const systemReducesMotion = () => typeof matchMedia === "function" && matchMedia(MQ).matches;
+export const reducedMotion = () => {
+  const p = store.get<MotionPref>("motion", "auto");
+  return p === "off" || (p === "auto" && systemReducesMotion());
+};
+
+export function useMotion() {
+  const [pref, setPref] = useStored<MotionPref>("motion", "auto");
+  const [systemReduces, setSystemReduces] = useState(systemReducesMotion);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const m = matchMedia(MQ), on = () => setSystemReduces(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  const set = useCallback((p: MotionPref) => {
+    const c = document.documentElement.classList;
+    c.toggle("motion-on", p === "on"); c.toggle("motion-off", p === "off");
+    setPref(p);
+  }, [setPref]);
+  return { pref, set, systemReduces, reduced: pref === "off" || (pref === "auto" && systemReduces) };
+}
 
 /**
  * Drives every parallax layer inside `root`, one animation frame per scroll or pointer move.
@@ -10,9 +39,10 @@ export const reducedMotion = () =>
  * - `root` gets `--mx` / `--my`: the pointer position, -1..1 from the window centre.
  */
 export function useParallax(root: RefObject<HTMLElement | null>, deps: unknown[] = []) {
+  const { reduced } = useMotion();
   useEffect(() => {
     const el = root.current;
-    if (!el || reducedMotion()) return;
+    if (!el || reduced) return;
     let frame = 0;
     let mx = 0, my = 0;
     const update = () => {
@@ -45,7 +75,7 @@ export function useParallax(root: RefObject<HTMLElement | null>, deps: unknown[]
       window.removeEventListener("pointermove", onMove);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, reduced]);
 }
 
 /**
@@ -53,11 +83,12 @@ export function useParallax(root: RefObject<HTMLElement | null>, deps: unknown[]
  * Re-scans when `deps` change, so newly rendered elements animate too.
  */
 export function useReveal(root: RefObject<HTMLElement | null>, deps: unknown[] = []) {
+  const { reduced } = useMotion();
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const items = el.querySelectorAll<HTMLElement>(".reveal:not(.is-in)");
-    if (reducedMotion() || typeof IntersectionObserver !== "function") {
+    if (reduced || typeof IntersectionObserver !== "function") {
       items.forEach((n) => n.classList.add("is-in"));
       return;
     }
@@ -67,7 +98,7 @@ export function useReveal(root: RefObject<HTMLElement | null>, deps: unknown[] =
     items.forEach((n) => io.observe(n));
     return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, reduced]);
 }
 
 /** Counts from 0 up to `to` once the element is on screen. */

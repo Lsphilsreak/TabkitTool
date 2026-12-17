@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ChevronDown, ClipboardPaste, Command, Home as HomeIcon, Info, Keyboard, LayoutGrid, Menu, Search, X } from "lucide-react";
-import { useApp } from "../core/app";
+import { ArrowRight, ChevronDown, ClipboardPaste, Command, History as HistoryIcon, Home as HomeIcon, Info, Keyboard, LayoutGrid, Menu, Search, X } from "lucide-react";
+import { isToolRoute, useApp } from "../core/app";
+import { useHistoryStatus } from "../lib/history";
 import { CATS } from "../core/cats";
 import { TOOLS } from "../core/registry";
 import { isMac } from "../lib/browser";
@@ -40,7 +41,9 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
 
 /** Centre menu bar: Home, Tools (mega menu), Shortcuts, About, with a highlight that slides to the hovered item. */
 export function NavBar() {
-  const { route, goHome, openTool, setPaletteOpen } = useApp();
+  const { route: r, goHome, openTool, setPaletteOpen } = useApp();
+  const route = isToolRoute(r) ? r : "";
+  const home = !r;
   const [menu, setMenu] = useState<MenuId | null>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -71,9 +74,9 @@ export function NavBar() {
           style={{ left: pill?.left ?? 0, width: pill?.width ?? 0, opacity: pill ? 1 : 0 }} />
 
         <button type="button" onMouseEnter={(e) => { track(e); hoverClose(); }} onClick={() => goHome()}
-          className={cx(item, !route ? "text-ink" : idle)}>
+          className={cx(item, home ? "text-ink" : idle)}>
           <HomeIcon className="size-4" />Home
-          {!route && <ActiveDot />}
+          {home && <ActiveDot />}
         </button>
 
         <button type="button" aria-haspopup="true" aria-expanded={menu === "tools"}
@@ -101,8 +104,8 @@ export function NavBar() {
 
       {menu === "tools" && (
         <div className="fixed inset-x-0 top-16 z-30 px-4 pt-2 sm:px-6 lg:px-8" onMouseEnter={() => clearTimeout(timer.current)}>
-          <div role="menu" className="animate-drop mx-auto max-w-6xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
-            <div className="grid grid-cols-5 gap-2 p-4">
+          <div role="menu" className="animate-drop mx-auto max-w-7xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
+            <div className="grid max-h-[calc(100vh-10rem)] grid-cols-3 gap-2 overflow-y-auto p-4 xl:grid-cols-6">
               {CATS.map((c, ci) => {
                 const Icon = c.icon;
                 return (
@@ -170,6 +173,7 @@ function ActiveDot() {
 /** Menu button for small screens; opens a drawer from the right. */
 export function MobileMenu() {
   const { route, nonce, goHome, openTool, setPaletteOpen } = useApp();
+  const historyOn = useHistoryStatus() !== "off";
   const [open, setOpen] = useState(false);
   const [cat, setCat] = useState<string | null>(null);
 
@@ -214,7 +218,8 @@ export function MobileMenu() {
             <div className="flex-1 overflow-y-auto p-3">
               <MobileLink icon={<HomeIcon className="size-[18px]" />} active={!route} delay={0} onClick={() => go(() => goHome())}>Home</MobileLink>
               <MobileLink icon={<Search className="size-[18px]" />} delay={1} onClick={() => go(() => setPaletteOpen(true))}>Search tools</MobileLink>
-              <MobileLink icon={<Info className="size-[18px]" />} delay={2} onClick={() => go(() => goHome(undefined, "about"))}>About</MobileLink>
+              {historyOn && <MobileLink icon={<HistoryIcon className="size-[18px]" />} active={route === "history"} delay={2} onClick={() => go(() => { location.hash = "history"; })}>History</MobileLink>}
+              <MobileLink icon={<Info className="size-[18px]" />} delay={3} onClick={() => go(() => goHome(undefined, "about"))}>About</MobileLink>
 
               <p className="mt-5 px-3 pb-2 text-[11.5px] font-semibold uppercase tracking-wider text-faint">Tools</p>
               {CATS.map((c, i) => {

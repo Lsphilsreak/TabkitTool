@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUp, Binary } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Button, Checkbox, CodeArea, CopyButton, Field, Figs, LinkButton, Note, Pane, Row, Select, Stack, Status, TextInput, cx } from "../../components/ui";
 import { formatBytes, plural, utf8Decode, utf8Encode } from "../../lib/bytes";
 import { useStored } from "../../lib/store";
@@ -59,6 +60,7 @@ function HexConverter({ input }: ToolProps) {
     try { bytes = parse(src, raw); } catch { bytes = new Uint8Array(0); }
     return { src, raw, bytes, error: null as string | null };
   });
+  useRecord(st.raw, { skip: st.src !== "hex" && st.src !== "text" }); // only fields that reopen cleanly
 
   const edit = (id: FieldId, v: string) => {
     try { setSt({ src: id, raw: v, bytes: parse(id, v), error: null }); } catch (e) { setSt({ ...st, src: id, raw: v, error: (e as Error).message }); }

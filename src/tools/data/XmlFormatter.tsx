@@ -2,6 +2,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { FileCode } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Field, Figs, KV, LinkButton, Note, Pane, Row, Segmented, Select, Status } from "../../components/ui";
 import { formatBytes } from "../../lib/bytes";
 import { useStored } from "../../lib/store";
@@ -17,6 +18,7 @@ const INDENTS: Record<Indent, string> = { "2": "  ", "4": "    ", tab: "\t" };
 
 function XmlFormatter({ input }: ToolProps) {
   const [text, setText] = useState(() => input ?? XML_SAMPLE);
+  useRecord(text);
   const [mode, setMode] = useState<"format" | "minify">("format");
   const [indent, setIndent] = useStored<Indent>("xml-indent", "2");
   const [wrapAttrs, setWrapAttrs] = useState(true);

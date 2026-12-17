@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { FileBadge, FolderOpen, KeyRound, LockKeyhole } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Badge, Button, CodeArea, Cols, Field, KV, LinkButton, Pane, Stack, Status, cx } from "../../components/ui";
 import { b64ToBytes, bytesToB64, plural } from "../../lib/bytes";
@@ -184,7 +185,7 @@ function BlockCard({ b, index, total, now, issuerOf }: { b: Block; index: number
           ...(b.label === "RSA PRIVATE KEY" ? [["Java", "PKCS8EncodedKeySpec needs BEGIN PRIVATE KEY: convert with openssl pkcs8 -topk8 -nocrypt."] as [ReactNode, ReactNode]] : []),
         ]} />
       )}
-      {b.kind === "private-key" && <PrivacyNote>Private keys are only read in this tab. Nothing is saved or uploaded.</PrivacyNote>}
+      {b.kind === "private-key" && <PrivacyNote>Private keys are only read in this tab. History skips them unless you allow it in History settings.</PrivacyNote>}
       {b.encrypted && (
         <>
           <Status kind="warn">This private key is password-protected. Its contents cannot be read without the password.</Status>
@@ -213,6 +214,7 @@ function summary(blocks: Block[]): string {
 
 function PemInspector({ input }: ToolProps) {
   const [text, setText] = useState(() => (input?.trim() ? input : SAMPLE_CERT));
+  useRecord(text); // private keys are caught by content and skipped unless allowed
   const [fileNote, setFileNote] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const now = useMemo(() => Date.now(), []);

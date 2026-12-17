@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeftRight, Type } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Badge, Button, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Figs, LinkButton, Note, Output, Pane, Row, Segmented, Status } from "../../components/ui";
 import { formatBytes, plural } from "../../lib/bytes";
@@ -73,6 +74,7 @@ function Base64Text({ input }: ToolProps) {
   const [mode, setModeState] = useState<Mode>(input == null ? storedMode : fromB64 ? "decode" : "encode");
   const [textIn, setTextIn] = useState(() => (input != null && !fromB64 ? input : SAMPLE_TEXT));
   const [b64In, setB64In] = useState(() => (fromB64 ? input!.trim() : SAMPLE_B64_TEXT));
+  useRecord(mode === "encode" ? textIn : b64In);
   const [charset, setCharset] = useStored<Charset>("b64-text-charset", "utf-8");
   const [opts, setOpts] = useStored<B64Options>("b64-text-opts", { urlSafe: false, noPad: false, wrap: false });
   const [lines, setLines] = useStored<boolean>("b64-text-lines", false);

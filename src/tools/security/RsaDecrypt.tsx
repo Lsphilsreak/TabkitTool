@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { FlaskConical, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Badge, Button, CodeArea, Cols, CopyButton, Field, Figs, LinkButton, Note, Pane, Segmented, Stack, Status, cx } from "../../components/ui";
 import { toPem } from "../../lib/asn1";
@@ -25,6 +26,7 @@ function RsaDecrypt({ input }: ToolProps) {
   const [mode, setMode] = useState<"single" | "batch">(!inputIsKey && cipherLines(initial).length > 1 ? "batch" : "single");
   const [cipher, setCipher] = useState(!inputIsKey ? initial : "");
   const [batch, setBatch] = useState(!inputIsKey ? initial : "");
+  useRecord(mode === "single" ? cipher : batch); // ciphertext only: the private key is never saved
   const [pubView, setPubView] = useState<"b64" | "pem">("b64");
   const [loading, setLoading] = useState(false);
   const [loadMsg, setLoadMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);

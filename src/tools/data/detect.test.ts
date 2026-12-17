@@ -9,9 +9,9 @@ describe("detect", () => {
     for (const t of tools) if (t.sample) expect(best(t.sample.text)[0]?.id, t.id).toBe(t.id);
   });
 
-  it("JSON objects go to the formatter, with converter and JSONPath as secondary", () => {
+  it("JSON objects go to the formatter, with converter, JSONPath and types as secondary", () => {
     const m = best('{"a": [1, 2]}');
-    expect(m.map((x) => [x.id, x.r!.score])).toEqual([["json-formatter", 0.9], ["json-converter", 0.35], ["jsonpath", 0.3]]);
+    expect(m.map((x) => [x.id, x.r!.score])).toEqual([["json-formatter", 0.9], ["json-converter", 0.35], ["jsonpath", 0.3], ["json-to-types", 0.25]]);
   });
 
   it("does not claim bare numbers, strings or booleans", () => {

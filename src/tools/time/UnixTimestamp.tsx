@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUp, Clock, Pause, Play } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Button, Cols, Field, LinkButton, Note, Pane, Segmented, Select, Stack, Status, TextInput } from "../../components/ui";
 import {
   PHNOM_PENH, UNIT_LABEL, allUnits, dayOfYear, detectTimestamp, formatOffset, formatWall, isoInZone, isoWeek, localZone, offsetMinutes,
@@ -102,6 +103,7 @@ function DateToTs({ onUse }: { onUse: (v: string) => void }) {
 
 function UnixTimestamp({ input }: ToolProps) {
   const [text, setText] = useState(() => (input && input.trim() ? input.trim() : String(Math.floor(Date.now() / 1000))));
+  useRecord(text);
   const [unit, setUnit] = useState<TsUnit | "auto">("auto");
   const now = useNow(1000);
 

@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import Papa from "papaparse";
 import { ArrowLeftRight } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Button, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Field, LinkButton, Note, Pane, Row, Segmented, Select, Status, TextInput } from "../../components/ui";
 import { formatBytes, plural } from "../../lib/bytes";
 import { useStored } from "../../lib/store";
@@ -89,6 +90,7 @@ function JsonConverter({ input }: ToolProps) {
   const [from, setFrom] = useState<Fmt>(initialFrom);
   const [to, setTo] = useState<Fmt>(initialFrom === "json" ? "yaml" : "json");
   const [text, setText] = useState(() => input ?? CONVERT_SAMPLES.json);
+  useRecord(text);
   const [indent, setIndent] = useStored("convert-indent", 2);
   const [delimiter, setDelimiter] = useState<ConvertOptions["delimiter"]>("auto");
   const [typed, setTyped] = useState(true);

@@ -4,9 +4,10 @@ import { tools as encoding } from "../tools/encoding";
 import { tools as security } from "../tools/security";
 import { tools as khqr } from "../tools/khqr";
 import { tools as time } from "../tools/time";
+import { tools as web } from "../tools/web";
 import { catById } from "./cats";
 
-export const TOOLS: ToolDef[] = [...data, ...encoding, ...security, ...khqr, ...time];
+export const TOOLS: ToolDef[] = [...data, ...encoding, ...security, ...khqr, ...time, ...web];
 export const toolById: Record<string, ToolDef> = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 
 export interface Match extends Detection { tool: ToolDef }

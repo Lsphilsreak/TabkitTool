@@ -10,7 +10,7 @@ import { cx } from "./ui";
 type Tab = "home" | "tools" | "pins" | "menu";
 
 /** Which part of the site is showing: the home hero, or the tool list / a tool page. */
-function useSection(): "home" | "tools" {
+function useSection(): "home" | "tools" | "none" {
   const { route } = useApp();
   const [inTools, setInTools] = useState(false);
   useEffect(() => {
@@ -23,6 +23,7 @@ function useSection(): "home" | "tools" {
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
   }, [route]);
+  if (route === "history") return "none";
   return route || inTools ? "tools" : "home";
 }
 
@@ -63,11 +64,11 @@ export function TabBar() {
     return () => window.removeEventListener("dt-menu-state", on);
   }, []);
 
-  const active: Tab = menuOpen ? "menu" : pinsOpen ? "pins" : section;
+  const active: Tab | "none" = menuOpen ? "menu" : pinsOpen ? "pins" : section;
   const tap = (tab: string, fn: () => void) => { setBump((b) => ({ tab, n: b.n + 1 })); fn(); };
 
   // Slots 0..4; the glow sits behind the active one (Search, slot 2, has its own look).
-  const slot = { home: 0, tools: 1, pins: 3, menu: 4 }[active];
+  const slot = active === "none" ? null : { home: 0, tools: 1, pins: 3, menu: 4 }[active];
 
   return (
     <>
@@ -83,7 +84,7 @@ export function TabBar() {
           <div className="relative grid h-[68px] grid-cols-5 items-center">
             {/* sliding glow behind the active tab */}
             <span aria-hidden="true" className="pointer-events-none absolute top-1/2 h-12 w-[calc(20%-10px)] -translate-y-1/2 rounded-[18px] bg-gradient-to-br from-indigo-500/15 to-fuchsia-500/15 ring-1 ring-inset ring-indigo-500/20 transition-all duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] dark:from-indigo-400/20 dark:to-fuchsia-400/20"
-              style={{ left: `calc(${slot * 20}% + 5px)` }} />
+              style={{ left: `calc(${(slot ?? 2) * 20}% + 5px)`, opacity: slot == null ? 0 : 1 }} />
 
             <TabButton label="Home" active={active === "home"} bump={bump} id="home"
               onClick={() => tap("home", () => { setPinsOpen(false); goHome(); })}><HomeIcon /></TabButton>

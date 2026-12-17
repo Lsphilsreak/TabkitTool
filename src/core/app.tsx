@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { store, useStored } from "../lib/store";
+import { reducedMotion } from "../lib/motion";
 import { toolById } from "./registry";
 
 const DEFAULT_PINS = ["json-formatter", "khqr-decoder", "rsa-encrypt", "jwt-decoder"];
 
 interface AppState {
-  /** current tool id, or "" for home */
+  /** current tool id, "history", or "" for home */
   route: string;
   /** changes each time a tool is (re)opened; use as a React key */
   nonce: number;
@@ -34,10 +35,13 @@ export function useApp(): AppState {
   return v;
 }
 
+/** Pages that aren't tools. */
+export const PAGES = ["history"] as const;
 const readHash = () => {
   const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  return toolById[id] ? id : "";
+  return toolById[id] || (PAGES as readonly string[]).includes(id) ? id : "";
 };
+export const isToolRoute = (route: string) => Boolean(toolById[route]);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState(readHash);
@@ -61,7 +65,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (route) {
+    if (route && !toolById[route]) {
+      document.title = "History · TabkitTool";
+      window.scrollTo(0, 0);
+    } else if (route) {
       const r = store.get<string[]>("recent", []).filter((x) => x !== route);
       setRecent([route, ...r].slice(0, 8));
       document.title = `${toolById[route].name} · TabkitTool`;
@@ -115,7 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       store.set("theme", next ? "dark" : "light");
       flushSync(() => setDark(next));
     };
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     if (!document.startViewTransition || still) { apply(); return; }
     // Grow a circle from the click point (or the top-right corner) that reveals the new theme.
     const x = from?.x ?? innerWidth - 40, y = from?.y ?? 32;

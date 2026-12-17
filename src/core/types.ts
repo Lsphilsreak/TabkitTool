@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 
-export type CatId = "data" | "encoding" | "security" | "khqr" | "time";
+export type CatId = "data" | "encoding" | "security" | "khqr" | "time" | "web";
 
 export interface Detection {
   /** 0..1. Use 0.9+ only when the text can only be this format (e.g. a valid JWT). */

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { ExternalLink, FileArchive } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Button, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Dropzone, Field, Figs, KV, LinkButton, Note, Output, Pane, Row, Segmented, Status, TextInput } from "../../components/ui";
 import { formatBytes, plural, utf8Decode } from "../../lib/bytes";
@@ -31,6 +32,7 @@ const SAME_EXT: Record<string, string[]> = { jpg: ["jpeg", "jpe"], tiff: ["tif"]
 
 function Decode({ input, switcher }: { input: string | null; switcher: ReactNode }) {
   const [text, setText] = useState(() => input?.trim() || SAMPLE_PDF);
+  useRecord(text);
   const [name, setName] = useState<string | null>(null);
   const deferred = useDeferredValue(text);
   const { openTool } = useApp();

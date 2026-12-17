@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Eye, EyeOff, Ticket } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Button, CodeArea, Cols, CopyButton, Field, LinkButton, Note, Output, Pane, Segmented, Stack, Status, TextInput, cx } from "../../components/ui";
 import { plural, utf8Encode } from "../../lib/bytes";
 import {
@@ -255,6 +256,7 @@ function Encode({ onOpen, from }: { onOpen: (t: string, seed: { secret: string; 
 function JwtDecoder({ input }: ToolProps) {
   const [tab, setTab] = useState<"decode" | "encode">("decode");
   const [token, setToken] = useState(() => (input && detectJwt(input) ? input.trim() : SAMPLE_JWT));
+  useRecord(token, { secret: true });
   const [seed, setSeed] = useState<{ secret: string; format: SecretFormat }>(() => ({ secret: token === SAMPLE_JWT ? SAMPLE_SECRET : "", format: "text" }));
   const current = useMemo(() => { try { return decodeJwt(token); } catch { return null; } }, [token]);
   return (

@@ -1,4 +1,4 @@
-import { Binary, Braces, Clock3, QrCode, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Binary, Braces, Clock3, Palette, QrCode, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { CatId } from "./types";
 
 /** Class strings are written out in full so Tailwind finds them. */
@@ -26,8 +26,8 @@ export interface Cat {
 export const CATS: Cat[] = [
   {
     id: "data", name: "Data & text", blurb: "Format, convert, query and compare.",
-    about: "Clean up messy API payloads and move data between formats. Pretty-print or minify JSON and XML with clear error positions, convert JSON to YAML, XML or CSV and back, pull values out with JSONPath, and diff two texts line by line.",
-    points: ["Errors shown with line and column", "JSON ⇄ YAML ⇄ XML ⇄ CSV", "Side-by-side or unified diff"],
+    about: "Clean up messy API payloads and move data between formats. Pretty-print or minify JSON and XML with clear error positions, convert JSON to YAML, XML or CSV and back, pull values out with JSONPath, generate TypeScript or Kotlin types from a sample, and diff two texts line by line.",
+    points: ["Errors shown with line and column", "JSON ⇄ YAML ⇄ XML ⇄ CSV", "TypeScript and Kotlin types from JSON"],
     icon: Braces, glow: "var(--color-blue-500)",
     tile: "from-sky-500 to-blue-600 shadow-blue-500/30", text: "text-blue-600 dark:text-blue-400", soft: "bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20", dot: "bg-blue-500",
   },
@@ -53,11 +53,18 @@ export const CATS: Cat[] = [
     tile: "from-rose-500 to-red-600 shadow-red-500/30", text: "text-rose-600 dark:text-rose-400", soft: "bg-rose-50 text-rose-700 ring-rose-600/15 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/20", dot: "bg-rose-500",
   },
   {
-    id: "time", name: "Time & IDs", blurb: "Unix timestamps and UUIDs.",
-    about: "Turn epoch numbers into readable dates and create unique IDs. Convert seconds, milliseconds, microseconds or nanoseconds to UTC, local and Phnom Penh time, and generate or inspect v4 and v7 UUIDs in bulk.",
-    points: ["s, ms, µs and ns detected automatically", "UTC, local and Phnom Penh time", "Bulk v4 and v7 UUIDs"],
+    id: "time", name: "Time & IDs", blurb: "Timestamps, cron schedules and UUIDs.",
+    about: "Turn epoch numbers into readable dates, schedules into plain English, and create unique IDs. Convert seconds, milliseconds, microseconds or nanoseconds to UTC, local and Phnom Penh time, explain cron expressions with their next run times, and generate or inspect v4 and v7 UUIDs in bulk.",
+    points: ["s, ms, µs and ns detected automatically", "Cron in plain English, with next runs", "Bulk v4 and v7 UUIDs"],
     icon: Clock3, glow: "var(--color-teal-500)",
     tile: "from-emerald-500 to-teal-600 shadow-teal-500/30", text: "text-teal-600 dark:text-teal-400", soft: "bg-teal-50 text-teal-700 ring-teal-600/15 dark:bg-teal-500/10 dark:text-teal-300 dark:ring-teal-400/20", dot: "bg-teal-500",
+  },
+  {
+    id: "web", name: "Web & design", blurb: "Colours and QR codes.",
+    about: "Pick, convert and check colours, and make QR codes for anything. Move a colour between HEX, RGB, HSL, OKLCH, Android and Swift, check text contrast against WCAG, build a full shade scale, and create QR codes for links, Wi-Fi, contacts or messages with your own colours.",
+    points: ["HEX, RGB, HSL, OKLCH, Android, Swift", "WCAG contrast check and shade scales", "QR codes as PNG or SVG"],
+    icon: Palette, glow: "var(--color-fuchsia-500)",
+    tile: "from-fuchsia-500 to-pink-600 shadow-pink-500/30", text: "text-fuchsia-600 dark:text-fuchsia-400", soft: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-600/15 dark:bg-fuchsia-500/10 dark:text-fuchsia-300 dark:ring-fuchsia-400/20", dot: "bg-fuchsia-500",
   },
 ];
 

@@ -8,6 +8,8 @@ import { Logo } from "./Logo";
 import { ToolIcon } from "./ToolIcon";
 import { ThemeToggle } from "./ThemeToggle";
 import { MobileMenu, NavBar } from "./NavMenu";
+import { AmbientMenu } from "./Ambient";
+import { HistoryButton } from "./HistoryButton";
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return <kbd className="rounded-md border border-b-2 border-line bg-bg px-1.5 py-px font-sans text-[11px] font-semibold text-muted">{children}</kbd>;
@@ -55,8 +57,8 @@ export function Header() {
   const { goHome, setPaletteOpen } = useApp();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg/75 backdrop-blur-xl backdrop-saturate-150">
-      {/* Phones and small tablets: search + pins | logo (centred) | theme + menu.
-          md and up: logo | menu bar | search, pins, theme. */}
+      {/* Phones and small tablets: search + sounds | logo (centred) | theme + menu.
+          md and up: logo | menu bar | search, pins, sounds, theme. */}
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6 md:flex md:gap-3 lg:px-8">
         <div className="order-1 flex items-center gap-1 justify-self-start md:order-3">
           <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Search tools"
@@ -65,7 +67,9 @@ export function Header() {
             <span className="hidden flex-1 text-left sm:max-md:block xl:block">Search tools…</span>
             <span className="hidden items-center gap-1 xl:flex"><Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd><Kbd>K</Kbd></span>
           </button>
-          <PinMenu />
+          {/* Phones have Pinned in the bottom tab bar, so the sound button takes the star's place. */}
+          <div className="hidden md:block"><PinMenu /></div>
+          <AmbientMenu />
         </div>
         <a href="#" onClick={(e) => { e.preventDefault(); goHome(); }}
           className="order-2 flex items-center gap-2.5 justify-self-center rounded-lg text-[17px] font-bold tracking-tight md:order-1">
@@ -74,6 +78,7 @@ export function Header() {
         </a>
         <div className="hidden flex-1 justify-center md:order-2 md:flex"><NavBar /></div>
         <div className="order-3 flex items-center gap-1 justify-self-end md:order-4">
+          <div className="hidden md:block"><HistoryButton /></div>
           <ThemeToggle className="size-10 rounded-xl hover:bg-sunk" />
           <MobileMenu />
         </div>

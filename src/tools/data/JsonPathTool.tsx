@@ -2,6 +2,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Route } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Checkbox, CodeArea, Cols, CopyButton, cx, DownloadButton, Field, KV, LinkButton, Note, Pane, Row, Segmented, Status, TextInput } from "../../components/ui";
 import { describeJson, JsonError, parseJsonFast, stringifyJson, tryJsonContainer, type JsonValue } from "./json";
 import { runQuery, suggestQueries } from "./jsonpath";
@@ -39,6 +40,7 @@ const preview = (v: unknown): string => {
 
 function JsonPathTool({ input }: ToolProps) {
   const [text, setText] = useState(() => input ?? JSONPATH_SAMPLE);
+  useRecord(text);
   const [query, setQuery] = useState(() => (input ? "$" : "$.data.items[?(@.amount > 10)]"));
   const [unwrap, setUnwrap] = useState(false);
   const [view, setView] = useState<"values" | "paths">("values");

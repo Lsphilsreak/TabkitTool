@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eraser, Eye, EyeOff, Fingerprint, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Button, CodeArea, Cols, CopyButton, Field, Figs, LinkButton, Note, Pane, Segmented, Status, TextInput } from "../../components/ui";
 import { byteLength, encryptRSA, parsePublicKey, publicKeyDer, type RsaPublicKey } from "../../lib/rsa";
 import { bytesToHex, plural } from "../../lib/bytes";
@@ -28,6 +29,7 @@ function fingerprint(key: RsaPublicKey): string {
  */
 function RsaEncrypt({ input }: ToolProps) {
   const [keyText, setKeyText] = useState(() => (input && /PUBLIC KEY|^\s*MII/.test(input) ? input.trim() : ""));
+  useRecord(keyText); // the public key only: the message may be sensitive
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [plain, setPlain] = useState("");
   const [batch, setBatch] = useState("");

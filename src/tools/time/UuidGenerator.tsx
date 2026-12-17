@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Fingerprint, RefreshCw } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Button, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Field, Figs, LinkButton, Note, Pane, Segmented, Select, Stack, Status, TextInput, cx } from "../../components/ui";
 import { useStored } from "../../lib/store";
 import { plural } from "../../lib/bytes";
@@ -57,6 +58,7 @@ function Layout({ info }: { info: UuidInfo }) {
 
 function Inspector({ initial, firstGenerated }: { initial: string; firstGenerated: string }) {
   const [text, setText] = useState(initial);
+  useRecord(text);
   const now = useNow(1000);
   const info = useMemo(() => (text.trim() ? inspectUuid(text) : null), [text]);
   const c = info?.canonical ?? "";

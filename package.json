@@ -15,6 +15,7 @@
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@noble/hashes": "^2.5.0",
+    "@supabase/supabase-js": "^2.120.1",
     "diff": "^9.0.0",
     "fast-xml-parser": "^5.12.1",
     "jsonpath-plus": "^11.3.0",

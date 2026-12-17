@@ -4,6 +4,7 @@ import { Download, PencilLine, ScanQrCode, Wrench } from "lucide-react";
 import { md5 } from "@noble/hashes/legacy.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Badge, Button, CodeArea, Cols, Dropzone, Field, LinkButton, Note, Pane, Stack, Status, cx } from "../../components/ui";
 import { download, toast } from "../../lib/browser";
@@ -97,6 +98,7 @@ function Row({ k, v, mono, copy }: { k: string; v: ReactNode; mono?: boolean; co
 function KhqrDecoder({ input }: ToolProps) {
   const { openTool } = useApp();
   const [text, setText] = useState(() => (input && input.trim() ? cleanInput(input) : SAMPLE_KHQR));
+  useRecord(text);
   const [scan, setScan] = useState<{ kind: "ok" | "err" | "info"; msg: string } | null>(null);
   const now = useNow(15_000);
 

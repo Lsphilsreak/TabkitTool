@@ -11,7 +11,7 @@ import { ToolIcon } from "../components/ToolIcon";
 import { Kbd } from "../components/Header";
 import { cx } from "../components/ui";
 import { plural } from "../lib/bytes";
-import { useCountUp, useParallax, useReveal } from "../lib/motion";
+import { useCountUp, useMotion, useParallax, useReveal } from "../lib/motion";
 
 const SAMPLE_ORDER = ["json-formatter", "jwt-decoder", "khqr-decoder", "unix-timestamp", "pem-inspector", "url-encode", "base64-image", "uuid-generator", "rsa-encrypt"];
 
@@ -297,6 +297,7 @@ export function Home() {
   const recentOnly = recent.filter((id) => !pins.includes(id)).slice(0, 5);
   const grouped = kind !== "query";
 
+  const motion = useMotion();
   useParallax(rootRef, [filter, grouped]);
   useReveal(rootRef, [filter, grouped, shown.map((t) => t.id).join()]);
 
@@ -321,15 +322,25 @@ export function Home() {
               <span className="animate-ping-soft absolute inset-0 rounded-full bg-emerald-500" />
               <span className="relative size-1.5 rounded-full bg-emerald-500" />
             </span>
-            {plural(TOOLS.length, "tool")} · runs offline · nothing is uploaded
+            {plural(TOOLS.length, "tool")} · runs offline · private by default
           </span>
+          {motion.systemReduces && motion.pref === "auto" && (
+            <div role="status" className="mx-auto mt-3 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-amber-300/70 bg-amber-50 px-3.5 py-1.5 text-[13px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Animations are off because your system has animation effects turned off.</span>
+              <button type="button" onClick={() => motion.set("on")}
+                className="rounded-lg bg-amber-500 px-2 py-0.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-amber-600">Turn on</button>
+              <button type="button" onClick={() => motion.set("off")} aria-label="Keep animations off" title="Keep them off"
+                className="grid size-6 place-items-center rounded-md text-amber-700 transition hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-500/20"><X className="size-3.5" /></button>
+            </div>
+          )}
           <h1 className="mt-6 text-[clamp(40px,7vw,76px)] font-extrabold leading-[1.02] tracking-[-0.045em]">
             <span className="animate-rise inline-block" style={{ animationDelay: ".08s" }}>Developer tools,</span><br />
             <span className="animate-rise text-shimmer inline-block bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-indigo-600 bg-clip-text pb-1 text-transparent dark:from-indigo-400 dark:via-fuchsia-400 dark:to-indigo-400"
               style={{ animationDelay: ".18s" }}>all in one tab.</span>
           </h1>
           <p className="animate-rise mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-muted text-pretty" style={{ animationDelay: ".28s" }}>
-            JSON, Base64, RSA, JWT, KHQR and more. Paste a value and we pick the tool, or type to search. Your keys and data stay on this device.
+            JSON, Base64, RSA, JWT, KHQR and more. Paste a value and we pick the tool, or type to search. Your data stays on this device unless you turn on end-to-end encrypted history.
           </p>
 
           {/* omnibox */}
@@ -432,7 +443,7 @@ export function Home() {
           <div className="grid grid-cols-2 divide-line overflow-hidden rounded-2xl border border-line bg-surface/70 shadow-sm backdrop-blur-md md:grid-cols-4 md:divide-x [&>*]:border-line max-md:[&>*:nth-child(-n+2)]:border-b max-md:[&>*:nth-child(odd)]:border-r">
             <Stat value={TOOLS.length} label="Tools in one tab" icon={Sparkles} delay={0} />
             <Stat value={CATS.length} label="Categories" icon={Search} delay={1} />
-            <Stat value={0} suffix=" bytes" label="Sent to any server" icon={ShieldCheck} delay={2} />
+            <Stat value={0} suffix=" bytes" label="Readable by any server" icon={ShieldCheck} delay={2} />
             <Stat value={100} suffix="%" label="Works offline" icon={WifiOff} delay={3} />
           </div>
         </div>
@@ -456,7 +467,7 @@ export function Home() {
             })}
             <span className="ml-auto hidden shrink-0 items-center gap-4 pl-4 text-[12.5px] text-faint lg:flex">
               <span className="inline-flex items-center gap-1.5"><WifiOff className="size-3.5" />Works offline</span>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5" />No uploads</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5" />Private by default</span>
             </span>
           </div>
         </div>

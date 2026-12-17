@@ -2,6 +2,7 @@
 import { Fragment, useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeftRight, ChevronsUpDown, GitCompare } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Button, Checkbox, CodeArea, Cols, CopyButton, cx, DownloadButton, Field, Figs, LinkButton, Note, Pane, Row, Segmented, Stack, Status } from "../../components/ui";
 import { plural } from "../../lib/bytes";
 import { OpenFileButton } from "./shared";
@@ -186,6 +187,7 @@ function TokenView({ diff, view }: { diff: TokenDiff; view: View }) {
 function TextCompare({ input }: ToolProps) {
   const [a, setA] = useState(() => input ?? ORIGINAL_SAMPLE);
   const [b, setB] = useState(() => (input ? "" : CHANGED_SAMPLE));
+  useRecord(a); // the original side; reopening fills it in
   const [by, setBy] = useState<By>("lines");
   const [view, setView] = useState<View>(() => (typeof window !== "undefined" && window.innerWidth < 640 ? "unified" : "split"));
   const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);

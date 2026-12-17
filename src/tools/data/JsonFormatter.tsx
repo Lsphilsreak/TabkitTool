@@ -2,6 +2,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { Braces, ChevronsDownUp, ChevronsUpDown, PackageOpen } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Button, Checkbox, CodeArea, Cols, CopyButton, DownloadButton, Field, Figs, LinkButton, Note, Pane, Row, Segmented, Select, Status } from "../../components/ui";
 import { formatBytes, plural } from "../../lib/bytes";
 import { useStored } from "../../lib/store";
@@ -59,6 +60,7 @@ function parse(text: string): Parsed {
 
 function JsonFormatter({ input }: ToolProps) {
   const [text, setText] = useState(() => input ?? JSON_SAMPLE);
+  useRecord(text);
   const [mode, setMode] = useState<Mode>("format");
   const [indent, setIndent] = useStored<Indent>("json-indent", "2");
   const [sortKeys, setSortKeys] = useStored("json-sort-keys", false);
@@ -166,7 +168,7 @@ function JsonFormatter({ input }: ToolProps) {
           { label: "Depth", value: stats ? stats.depth : "–" },
           { label: "Array items", value: stats ? stats.arrayItems.toLocaleString("en-US") : "–" },
         ]} />
-        <Note>Numbers keep their exact text (<code>12.50</code> stays <code>12.50</code>, long IDs keep every digit). Nothing leaves your browser.</Note>
+        <Note>Numbers keep their exact text (<code>12.50</code> stays <code>12.50</code>, long IDs keep every digit). It all runs in your browser.</Note>
       </Pane>
     </Cols>
   );

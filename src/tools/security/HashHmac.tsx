@@ -2,6 +2,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Fingerprint, X } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Button, CodeArea, Cols, CopyButton, Dropzone, Field, LinkButton, Note, Pane, Segmented, Status, TextInput, cx } from "../../components/ui";
 import { formatBytes, plural, utf8Encode } from "../../lib/bytes";
 import { createHashers, detectHash, digestAll, findMatch, formatDigest, keyBytes, parseExpected, type Digest, type KeyFormat, type OutFormat } from "./hash";
@@ -19,6 +20,7 @@ function HashHmac({ input }: ToolProps) {
   const [compare, setCompare] = useState(inputIsHash ? input!.trim() : "");
   const [mode, setMode] = useState<"hash" | "hmac">("hash");
   const [key, setKey] = useState("");
+  useRecord(text); // the message only: the HMAC key is never saved
   const [keyFormat, setKeyFormat] = useState<KeyFormat>("text");
   const [fmt, setFmt] = useState<OutFormat>("hex");
   const [fileState, setFileState] = useState<FileState | null>(null);

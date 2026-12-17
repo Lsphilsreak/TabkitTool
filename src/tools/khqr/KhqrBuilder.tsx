@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronRight, Download, QrCode, RefreshCw, ScanQrCode } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { useApp } from "../../core/app";
 import { Button, CodeArea, Cols, CopyButton, Field, Figs, Note, Pane, Segmented, Stack, Status, TextInput, cx } from "../../components/ui";
 import { download, toast } from "../../lib/browser";
@@ -107,6 +108,9 @@ function KhqrBuilder({ input }: ToolProps) {
   const issue = (k: BuildIssue["field"]) => built.issues.find((i) => i.field === k);
   const warnings = built.issues.filter((i) => i.level === "warn");
   const errors = built.issues.filter((i) => i.level === "err");
+  // Save the built KHQR once the form differs from its starting values; reopening it refills the form.
+  const [startForm] = useState(() => JSON.stringify(form));
+  useRecord(text ?? "", { skip: errors.length > 0 || (input == null && JSON.stringify(form) === startForm) });
   const qr = useQr(text ?? "", 900);
 
   const amountLabel = dynamic && !issue("amount") ? formatAmount(amount, form.currency) : "";

@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowDownUp, Link, Repeat, Search } from "lucide-react";
 import type { ToolDef, ToolProps } from "../../core/types";
+import { useRecord } from "../../lib/history";
 import { Badge, Button, Checkbox, CodeArea, Cols, CopyButton, Field, Figs, KV, LinkButton, Note, Pane, Row, Segmented, Stack, Status } from "../../components/ui";
 import { plural } from "../../lib/bytes";
 import { useStored } from "../../lib/store";
@@ -24,6 +25,7 @@ const MODE_HELP: Record<UrlMode, string> = {
 
 function UrlEncode({ input }: ToolProps) {
   const [text, setText] = useState(() => input ?? SAMPLE_URL);
+  useRecord(text);
   const [dir, setDir] = useState<Dir>(() => (input == null || hasEscapes(input) ? "decode" : "encode"));
   const [mode, setMode] = useStored<UrlMode>("url-mode", "component");
   const [strict, setStrict] = useStored("url-strict", false);
